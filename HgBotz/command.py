@@ -102,7 +102,7 @@ async def handle_group_message(client, message: Message):
     group_id = str(message.chat.id)
     
     # Check if chatbot is enabled (default to True if not set)
-    if not group_settings.get(group_id, True):
+    if not group_settings.get(group_id, False):
         return
     
     # Verify if the mention/reply is for our bot
@@ -126,7 +126,7 @@ async def handle_group_message(client, message: Message):
     reply = await fetch_reply_from_riya(user_text)  
     await message.reply_text(reply)
 
-@Client.on_message(filters.private & filters.text)
+@Client.on_message(filters.private & filters.text & ~filters.command(["stats", "broadcast"]))
 async def handle_private_message(client, message):
     user_text = message.text.strip()
     await client.send_chat_action(chat_id=message.chat.id, action=ChatAction.TYPING)
