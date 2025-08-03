@@ -2,7 +2,7 @@ import requests
 from pyrogram import Client, filters, errors, types
 from config import HgBotz, AUTH_CHANNEL
 import os, asyncio, re, time, sys, random
-from .database import total_user, getid, delete insert
+from .database import total_user, getid, delete, insert
 from pyrogram.errors import *
 from pyrogram.types import *
 from Script import script
