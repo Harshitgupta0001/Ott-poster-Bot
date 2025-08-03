@@ -53,7 +53,7 @@ async def get_stickers_from_pack(set_name):
             else:
                 return None
 
-@Client.on_message(filters.sticker & filters.animation )
+@Client.on_message(filters.sticker)
 async def reply_random_sticker(bot, message: Message):
     selected_pack = random.choice(STICKER_PACKS)
     stickers = await get_stickers_from_pack(selected_pack)
@@ -122,7 +122,7 @@ async def handle_group_message(client, message: Message):
     
     user_text = message.text.strip()  
     await client.send_chat_action(chat_id=message.chat.id, action=ChatAction.TYPING)  
-    await asyncio.sleep(1)  
+    await asyncio.sleep(2)  
     reply = await fetch_reply_from_riya(user_text)  
     await message.reply_text(reply)
 
@@ -130,17 +130,8 @@ async def handle_group_message(client, message: Message):
 async def handle_private_message(client, message):
     user_text = message.text.strip()
 
-    # ✅ Log to channel
-    try:
-        log_text = (
-            f"🗣️ <b>User:</b> <a href='tg://user?id={message.from_user.id}'>{message.from_user.first_name}</a> "
-            f"💬 <b>Message:</b> <b>{user_text}</b>"
-        )
-        await client.send_message(HgBotz.LOG_CHANNEL, log_text, disable_web_page_preview=True)
-    except Exception as e:
-        print(f"Logging failed: {e}")
     await client.send_chat_action(chat_id=message.chat.id, action=ChatAction.TYPING)
-    await asyncio.sleep(1)
+    await asyncio.sleep(2)
     reply = await fetch_reply_from_riya(user_text)
     await message.reply_text(reply)
 
