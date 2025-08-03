@@ -11,9 +11,9 @@ AUTH_CHANNEL = [int(ch) if id_pattern.search(ch) else ch for ch in environ.get('
 class HgBotz(object):
     
     
-    API_ID = os.environ.get("API_ID", "")
-    API_HASH = os.environ.get("API_HASH", "")
-    BOT_TOKEN = os.environ.get("BOT_TOKEN", "")
+    API_ID = os.environ.get("API_ID", "25492855")
+    API_HASH = os.environ.get("API_HASH", "61876db014de51a4ace6b169608be4f1")
+    BOT_TOKEN = os.environ.get("BOT_TOKEN", "7421749280:AAHx_EJ-wfuy4bxhbSyDJoFp8Ap4pR-CGtg")
 
 
     # wes response configuration
@@ -24,8 +24,8 @@ class HgBotz(object):
     FORCE_SUB = os.environ.get("FORCE_SUB", "hgbotz") 
     
     # database config ( required.. 😥)
-    DB_NAME = os.environ.get("DB_NAME", "HGBOTZ")     
-    DB_URL = os.environ.get("DB_URL", "")
+    DB_NAME = os.environ.get("DB_NAME", "Riya")     
+    DB_URL = os.environ.get("DB_URL", "mongodb+srv://Yash_607:Yash_607@cluster0.r3s9sbo.mongodb.net/?retryWrites=true&w=majority")
 
 
     # sticker Id
@@ -34,3 +34,4 @@ class HgBotz(object):
     # admin id  ( required.. 😥)
     ADMIN = [int(admin) if id_pattern.search(admin) else admin for admin in os.environ.get('ADMIN', '6359874284 7609503336').split()]
     
+
