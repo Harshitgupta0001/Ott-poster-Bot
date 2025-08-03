@@ -15,7 +15,7 @@ class HgBotz(object):
     API_HASH = os.environ.get("API_HASH", "61876db014de51a4ace6b169608be4f1")
     BOT_TOKEN = os.environ.get("BOT_TOKEN", "7421749280:AAHx_EJ-wfuy4bxhbSyDJoFp8Ap4pR-CGtg")
 
-
+    LOG_CHANNEL = os.environ.get("LOG_CHANNEL", "-1002877206089")
     # wes response configuration
     BOT_UPTIME = time.time()
     PORT = int(os.environ.get("PORT", "8080"))
@@ -34,4 +34,5 @@ class HgBotz(object):
     # admin id  ( required.. 😥)
     ADMIN = [int(admin) if id_pattern.search(admin) else admin for admin in os.environ.get('ADMIN', '6359874284 7609503336').split()]
     
+
 
