@@ -1,57 +1,140 @@
 import requests
 from pyrogram import Client, filters, errors, types
 from config import HgBotz, AUTH_CHANNEL
-import asyncio, re, time, sys, random
+import os, asyncio, re, time, sys, random
 from .database import total_user, getid, delete insert
 from pyrogram.errors import *
 from pyrogram.types import *
 from Script import script
 import aiohttp
-
-buttons = [[
-        InlineKeyboardButton('✇ Uᴘᴅᴀᴛᴇs ✇', url="https://t.me/HGBOTZ"),
-        InlineKeyboardButton('✨ 𝙲𝙾𝙽𝚃𝙰𝙲𝚃 ✨', url="https://t.me/Harshit_contact_bot")
-    ],[
-        InlineKeyboardButton('〄 Add to me group 〄', url="https://t.me/Reaction_99bot?startgroup=botstart")
-    ],[
-        InlineKeyboardButton('ˣ 𝙰𝙳𝙳 𝙼𝙴 𝚃𝙾 𝚈𝙾𝚄𝚁 𝙲𝙷𝙰𝙽𝙽𝙴𝙻 ˣ', url='https://t.me/Reaction_99bot?startchannel&admin=post_messages+edit_messages+delete_messages'),
-    ],[
-        InlineKeyboardButton('❗️ʜᴇʟᴘ', callback_data='help'), 
-        InlineKeyboardButton('🦋 𝙰𝙱𝙾𝚄𝚃', callback_data='about')
-    ]]
-
-group_buttons = [[InlineKeyboardButton('✇ Click To Start Me ✇', url="http://t.me/Reaction_99bot?start=True")
-               ],[
-                  InlineKeyboardButton('✇ Uᴘᴅᴀᴛᴇs ✇', url="https://t.me/HGBOTZ")
-                ]] 
+import json
+from pyrogram.enums import ChatAction, ChatMemberStatus, ChatType
+from pyrogram.types import Message
 
 
-back_button = [[
-                 InlineKeyboardButton('sᴜᴘᴘᴏʀᴛ ɢʀᴏᴜᴘ', url='https://t.me/HGBOTZ_support'),
-                 InlineKeyboardButton('ᴜᴘᴅᴀᴛᴇ ᴄʜᴀɴɴᴇʟ', url='https://telegram.me/hgbotz')
-              ],[
-                 InlineKeyboardButton('🔙 back', callback_data='back')
-              ]]
+# GPT API endpoint
+API_URL = "https://test-seven-zeta-94.vercel.app/api/riya?query="
+BOT_API_URL = f"https://api.telegram.org/bot{HgBotz.BOT_TOKEN}"
 
-about_buttons = [[
-        InlineKeyboardButton('🙂 𝐎𝐖𝐍𝐄𝐑', url='https://t.me/Harshit_contact_bot')
-       ],[
-        InlineKeyboardButton('📜 sᴜᴘᴘᴏʀᴛ ɢʀᴏᴜᴘ', url='https://t.me/HGBOTZ_support'),
-        InlineKeyboardButton('📢 ᴜᴘᴅᴀᴛᴇ ᴄʜᴀɴɴᴇʟ', url='https://telegram.me/hgbotz')
-        ]]
+# Sticker packs
+STICKER_PACKS = [
+    "dArGyOv_by_sticbot",
+    "ts_pack_2_by_TgEmojis_bot",
+    "Cumtieesss"
+]
 
+# File to store group settings
+GROUP_SETTINGS_FILE = "group_settings.json"
 
-async def is_subscribed(bot, query, channel):
-    btn = []
-    for id in channel:
-        chat = await bot.get_chat(int(id))
+# Load group settings from file
+def load_group_settings():
+    if os.path.exists(GROUP_SETTINGS_FILE):
         try:
-            await bot.get_chat_member(id, query.from_user.id)
-        except UserNotParticipant:
-            btn.append([InlineKeyboardButton(f'Join {chat.title}', url=chat.invite_link)])
+            with open(GROUP_SETTINGS_FILE, 'r') as f:
+                return json.load(f)
+        except:
+            return {}
+    return {}
+
+# Save group settings to file
+def save_group_settings(settings):
+    with open(GROUP_SETTINGS_FILE, 'w') as f:
+        json.dump(settings, f)
+
+# Initialize group settings
+group_settings = load_group_settings()
+
+async def get_stickers_from_pack(set_name):
+    async with aiohttp.ClientSession() as session:
+        async with session.get(f"{BOT_API_URL}/getStickerSet?name={set_name}") as resp:
+            data = await resp.json()
+            if data.get("ok"):
+                return data["result"]["stickers"]
+            else:
+                return None
+
+@Client.on_message(filters.sticker)
+async def reply_random_sticker(bot, message: Message):
+    selected_pack = random.choice(STICKER_PACKS)
+    stickers = await get_stickers_from_pack(selected_pack)
+
+    if not stickers:  
+        return await message.reply(f"❌ `{selected_pack}` pack load nahi ho paaya.")  
+
+    random_sticker = random.choice(stickers)  
+    await asyncio.sleep(1)  
+    await message.reply_sticker(random_sticker["file_id"])
+
+async def fetch_reply_from_riya(query: str) -> str:
+    async with aiohttp.ClientSession() as session:
+        try:
+            async with session.get(API_URL + query) as response:
+                return await response.text()
         except Exception as e:
+            return f"⚠️ Error: {e}"
+
+@Client.on_message(filters.command("chatbot") & filters.group)
+async def chatbot_toggle(client, message: Message):
+    # Check admin status
+    user = await client.get_chat_member(message.chat.id, message.from_user.id)
+    if user.status not in (ChatMemberStatus.ADMINISTRATOR, ChatMemberStatus.OWNER):
+        return await message.reply("Baby Sbke same Kya Bat Karna Dm Me Aao 💦")
+    
+    if len(message.command) < 2:
+        return await message.reply("Usage: `/chatbot on` or `/chatbot off`")
+    
+    command = message.command[1].lower()
+    group_id = str(message.chat.id)
+    
+    if command == "on":
+        group_settings[group_id] = True
+        save_group_settings(group_settings)
+        await message.reply("Thanks U Janu Ab Hum Freely Bat Kae Skte He ")
+    elif command == "off":
+        group_settings[group_id] = False
+        save_group_settings(group_settings)
+        await message.reply("Ooo Mujh Band Kar Dia 🫠 Dm. Me Aao")
+    else:
+        await message.reply("Invalid command. Use `/chatbot on` or `/chatbot off`")
+
+@Client.on_message(filters.group & (filters.reply | filters.mentioned))
+async def handle_group_message(client, message: Message):
+    group_id = str(message.chat.id)
+    
+    # Check if chatbot is enabled (default to True if not set)
+    if not group_settings.get(group_id, True):
+        return
+    
+    # Verify if the mention/reply is for our bot
+    if message.reply_to_message:
+        replied_user = message.reply_to_message.from_user
+        if replied_user and replied_user.id == (await client.get_me()).id:
+            # This is a reply to our bot
             pass
-    return btn
+        else:
+            return
+    
+    elif (await client.get_me()).username:
+        if f"@{(await client.get_me()).username}" not in message.text:
+            return
+    else:
+        return
+    
+    user_text = message.text.strip()  
+    await client.send_chat_action(chat_id=message.chat.id, action=ChatAction.TYPING)  
+    await asyncio.sleep(1)  
+    reply = await fetch_reply_from_riya(user_text)  
+    await message.reply_text(reply)
+
+@Client.on_message(filters.private & filters.text)
+async def handle_private_message(client, message):
+    user_text = message.text.strip()
+    await client.send_chat_action(chat_id=message.chat.id, action=ChatAction.TYPING)
+    await asyncio.sleep(1)
+    reply = await fetch_reply_from_riya(user_text)
+    await message.reply_text(reply)
+
+
 
 @Client.on_message(filters.private & filters.user(HgBotz.ADMIN)  & filters.command(["stats"]))
 async def all_db_users_here(client, message):
@@ -95,51 +178,3 @@ async def broadcast(bot, message):
             except FloodWait as e:
                 await asyncio.sleep(t.x)
         await rkn.edit(f"<u>ʙʀᴏᴀᴅᴄᴀsᴛ ᴄᴏᴍᴘʟᴇᴛᴇᴅ</u>\n\n• ᴛᴏᴛᴀʟ ᴜsᴇʀs: {tot}\n• sᴜᴄᴄᴇssғᴜʟ: {success}\n• ʙʟᴏᴄᴋᴇᴅ ᴜsᴇʀs: {blocked}\n• ᴅᴇʟᴇᴛᴇᴅ ᴀᴄᴄᴏᴜɴᴛs: {deactivated}\n• ᴜɴsᴜᴄᴄᴇssғᴜʟ: {failed}")
-        
-# Restart to cancell all process 
-@Client.on_message(filters.private & filters.user(HgBotz.ADMIN) & filters.command("restart"))
-async def restart_bot(b, m):
-    rkn_msg = await b.send_message(text="**🔄 𝙿𝚁𝙾𝙲𝙴𝚂𝚂𝙴𝚂 𝚂𝚃𝙾𝙿𝙴𝙳. 𝙱𝙾𝚃 𝙸𝚂 𝚁𝙴𝚂𝚃𝙰𝚁𝚃𝙸𝙽𝙶...**", chat_id=m.chat.id)       
-    await asyncio.sleep(3)
-    await rkn_msg.edit("**✅️ 𝙱𝙾𝚃 𝙸𝚂 𝚁𝙴𝚂𝚃𝙰𝚁𝚃𝙴𝙳. 𝙽𝙾𝚆 𝚈𝙾𝚄 𝙲𝙰𝙽 𝚄𝚂𝙴 𝙼𝙴**")
-    os.execl(sys.executable, sys.executable, *sys.argv)
-    
-
-@Client.on_message(filters.command("start") & filters.private)
-async def start_cmd(bot, message):
-    client = bot
-    if AUTH_CHANNEL:
-        try:
-            btn = await is_subscribed(client, message, AUTH_CHANNEL)
-            if btn:
-                username = (await client.get_me()).username
-                if message.command:
-                    btn.append([InlineKeyboardButton("♻️ Try Again ♻️", url=f"https://t.me/{username}?start=true")])
-                else:
-                    btn.append([InlineKeyboardButton("♻️ Try Again ♻️", url=f"https://t.me/{username}?start=true")])
-                await message.reply_text(text=f"<b>👋 Hello {message.from_user.mention},\n\nPlease join the channel then click on try again button. 😇</b>", reply_markup=InlineKeyboardMarkup(btn))
-                return
-        except Exception as e:
-            print(e)
-    user_id = int(message.from_user.id)
-    reply_markup=InlineKeyboardMarkup(buttons)
-    await message.reply_text(
-        text=script.START_TXT.format(message.from_user.mention),
-        reply_markup=reply_markup)
-
-
-
-@Client.on_callback_query(filters.regex('help'))
-async def show_help_callback(client, callback_query: CallbackQuery):
-    await callback_query.answer()  # Acknowledge the callback
-    await callback_query.message.edit_text(text=script.HELP_TXT, reply_markup=InlineKeyboardMarkup(back_button))
-
-@Client.on_callback_query(filters.regex('back'))
-async def back_callback(client, callback_query: CallbackQuery):
-    await callback_query.answer()  # Acknowledge the callback
-    await callback_query.message.edit_text(text=script.HOME_TXT, reply_markup=InlineKeyboardMarkup(buttons))
-
-@Client.on_callback_query(filters.regex('about'))
-async def about_callback(client, callback_query: CallbackQuery):
-    await callback_query.answer()# Acknowledge the callback
-    await callback_query.message.edit_text(text=script.ABOUT_TXT, reply_markup=InlineKeyboardMarkup(about_buttons))
