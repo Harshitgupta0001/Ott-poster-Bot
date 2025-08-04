@@ -99,6 +99,8 @@ async def chatbot_toggle(client, message: Message):
 
 @Client.on_message(filters.group & (filters.reply | filters.mentioned))
 async def handle_group_message(client, message: Message):
+    user_id = int(message.from_user.id)
+    await insert(user_id)
     group_id = str(message.chat.id)
     
     # Check if chatbot is enabled (default to True if not set)
