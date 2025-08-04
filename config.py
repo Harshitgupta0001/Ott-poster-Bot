@@ -13,7 +13,7 @@ class HgBotz(object):
     
     API_ID = os.environ.get("API_ID", "25492855")
     API_HASH = os.environ.get("API_HASH", "61876db014de51a4ace6b169608be4f1")
-    BOT_TOKEN = os.environ.get("BOT_TOKEN", "7421749280:AAHx_EJ-wfuy4bxhbSyDJoFp8Ap4pR-CGtg")
+    BOT_TOKEN = os.environ.get("BOT_TOKEN", "8438641199:AAEoHGK252PbWm06sYXeL1dC_m2AgP1jFps")
 
     LOG_CHANNEL = os.environ.get("LOG_CHANNEL", "-1002877206089")
     # wes response configuration
@@ -25,7 +25,7 @@ class HgBotz(object):
     
     # database config ( required.. 😥)
     DB_NAME = os.environ.get("DB_NAME", "Riya")     
-    DB_URL = os.environ.get("DB_URL", "mongodb+srv://Yash_607:Yash_607@cluster0.r3s9sbo.mongodb.net/?retryWrites=true&w=majority")
+    DB_URL = os.environ.get("DB_URL", "mongodb+srv://riyachatbot:TuWk9oyXKqcfZkiZ@cluster0.wknsbk7.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0")
 
 
     # sticker Id
@@ -34,5 +34,6 @@ class HgBotz(object):
     # admin id  ( required.. 😥)
     ADMIN = [int(admin) if id_pattern.search(admin) else admin for admin in os.environ.get('ADMIN', '6359874284 7609503336').split()]
     
+
 
 
