@@ -16,6 +16,7 @@ from pyrogram.types import Message
 API_URL = "https://test-seven-zeta-94.vercel.app/api/riya?query="
 BOT_API_URL = f"https://api.telegram.org/bot{HgBotz.BOT_TOKEN}"
 
+
 # Sticker packs
 STICKER_PACKS = [
     "dArGyOv_by_sticbot",
@@ -99,8 +100,7 @@ async def chatbot_toggle(client, message: Message):
 
 @Client.on_message(filters.group & (filters.reply | filters.mentioned))
 async def handle_group_message(client, message: Message):
-    user_id = int(message.from_user.id)
-    await insert(user_id)
+    
     group_id = str(message.chat.id)
     
     # Check if chatbot is enabled (default to True if not set)
@@ -132,11 +132,15 @@ async def handle_group_message(client, message: Message):
 
 @Client.on_message(filters.private & filters.text & ~filters.command(["stats", "broadcast"]))
 async def handle_private_message(client, message):
+    user_id = int(message.from_user.id)
+    await insert(user_id)
     user_text = message.text.strip() 
     await client.send_chat_action(chat_id=message.chat.id, action=ChatAction.TYPING)
     await asyncio.sleep(2)
     reply = await fetch_reply_from_riya(user_text)
     await message.reply_text(reply)
+    await client.send_message(chat_id=HgBotz.LOG_CHANNEL, text=f"<a href='tg://openmessage?user_id={message.from_user.id}'>{message.from_user.first_name}</a> :- {user_text}") 
+
 
 
 
