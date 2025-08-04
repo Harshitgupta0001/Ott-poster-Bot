@@ -33,14 +33,11 @@ class HgBotz(Client):
         bind_address = "0.0.0.0"
         await web.TCPSite(app, bind_address, HGBOT.PORT).start()
         print(f"{me.first_name} Iꜱ Sᴛᴀʀᴛᴇᴅ.....✨️")
-        for id in HGBOT.ADMIN:
-            try:
-                await self.send_message(id, f"**__{me.first_name}  Iꜱ Sᴛᴀʀᴛᴇᴅ.....✨️__**")
-            except:
-                pass
+        
         
     async def stop(self, *args):
         await super().stop()
         print("Bot Stopped 🙄")
         
 HgBotz().run()
+
