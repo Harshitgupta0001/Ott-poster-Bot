@@ -1,7 +1,7 @@
 from pyrogram import Client, filters
 from pyrogram.types import Message
 
-@Client.on_message(filters.command("send") & filters.me)
+@Client.on_message(filters.command("send") & filters.all)
 async def send_message(bot: Client, message: Message):
     args = message.text.split(maxsplit=2)
     
