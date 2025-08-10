@@ -19,7 +19,7 @@ RAZORPAY_KEY_SECRET = "J9i0SkYmh27XW1FMrhLFDIhM"
 auth_header = base64.b64encode(f"{RAZORPAY_KEY_ID}:{RAZORPAY_KEY_SECRET}".encode()).decode()
 
 API_URL = "https://test-seven-zeta-94.vercel.app/api/riya?query="
-BOT_API_URL = f"https://api.telegram.org/bot{BOT_TOKEN}"
+BOT_API_URL = f"https://api.telegram.org/bot{HgBotz.BOT_TOKEN}"
 
 STICKER_PACKS = [
     "dArGyOv_by_sticbot",
