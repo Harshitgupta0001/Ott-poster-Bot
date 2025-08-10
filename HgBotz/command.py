@@ -90,7 +90,7 @@ async def reply_random_sticker(bot, message: Message):
 
 # === Chat handler with limit and premium check
 
-@Client.on_message(filters.private & filters.text & ~filters.command(["stats", "broadcast"]))
+@Client.on_message(filters.private & filters.text & ~filters.command(["stats", "broadcast", "premium", "add_premium", "reset_count", "rem_premium"]))
 async def handle_private_message(client, message):
     user_id = message.from_user.id
     await insert(user_id)
