@@ -1,8 +1,8 @@
 import requests
 from pyrogram import Client, filters, errors, types
 from config import HgBotz, AUTH_CHANNEL
-import os, asyncio, re, time, sys, random
-from .database import total_user, getid, delete, insert
+import os, asyncio, re, time, sys, random 
+from .database import total_user, getid, delete, insert, increase_msg_count, is_premium, set_premium
 from pyrogram.errors import *
 from pyrogram.types import *
 from Script import script
@@ -12,38 +12,23 @@ from pyrogram.enums import ChatAction, ChatMemberStatus, ChatType
 from pyrogram.types import Message
 
 
-# GPT API endpoint
+
+RAZORPAY_KEY_ID = "rzp_live_KJfQNNCsxQ5WsP"
+RAZORPAY_KEY_SECRET = "J9i0SkYmh27XW1FMrhLFDIhM"
+auth_header = base64.b64encode(f"{RAZORPAY_KEY_ID}:{RAZORPAY_KEY_SECRET}".encode()).decode()
+
 API_URL = "https://test-seven-zeta-94.vercel.app/api/riya?query="
-BOT_API_URL = f"https://api.telegram.org/bot{HgBotz.BOT_TOKEN}"
+BOT_API_URL = f"https://api.telegram.org/bot{BOT_TOKEN}"
 
-
-# Sticker packs
 STICKER_PACKS = [
     "dArGyOv_by_sticbot",
     "ts_pack_2_by_TgEmojis_bot",
     "Cumtieesss"
 ]
 
-# File to store group settings
-GROUP_SETTINGS_FILE = "group_settings.json"
+PAYMENTS = {}  # payment_id -> user_id mapping in memory
 
-# Load group settings from file
-def load_group_settings():
-    if os.path.exists(GROUP_SETTINGS_FILE):
-        try:
-            with open(GROUP_SETTINGS_FILE, 'r') as f:
-                return json.load(f)
-        except:
-            return {}
-    return {}
-
-# Save group settings to file
-def save_group_settings(settings):
-    with open(GROUP_SETTINGS_FILE, 'w') as f:
-        json.dump(settings, f)
-
-# Initialize group settings
-group_settings = load_group_settings()
+# === Helpers ===
 
 async def get_stickers_from_pack(set_name):
     async with aiohttp.ClientSession() as session:
@@ -51,20 +36,6 @@ async def get_stickers_from_pack(set_name):
             data = await resp.json()
             if data.get("ok"):
                 return data["result"]["stickers"]
-            else:
-                return None
-
-@Client.on_message(filters.sticker)
-async def reply_random_sticker(bot, message: Message):
-    selected_pack = random.choice(STICKER_PACKS)
-    stickers = await get_stickers_from_pack(selected_pack)
-
-    if not stickers:  
-        return await message.reply(f"❌ `{selected_pack}` pack load nahi ho paaya.")  
-
-    random_sticker = random.choice(stickers)  
-    await asyncio.sleep(1)  
-    await message.reply_sticker(random_sticker["file_id"])
 
 async def fetch_reply_from_riya(query: str) -> str:
     async with aiohttp.ClientSession() as session:
@@ -74,85 +45,126 @@ async def fetch_reply_from_riya(query: str) -> str:
         except Exception as e:
             return f"⚠️ Error: {e}"
 
-@Client.on_message(filters.command("chatbot") & filters.group)
-async def chatbot_toggle(client, message: Message):
-    # Check admin status
-    user = await client.get_chat_member(message.chat.id, message.from_user.id)
-    if user.status not in (ChatMemberStatus.ADMINISTRATOR, ChatMemberStatus.OWNER):
-        return await message.reply("Baby Sbke same Kya Bat Karna Dm Me Aao 💦")
-    
-    if len(message.command) < 2:
-        return await message.reply("Usage: `/chatbot on` or `/chatbot off`")
-    
-    command = message.command[1].lower()
-    group_id = str(message.chat.id)
-    
-    if command == "on":
-        group_settings[group_id] = True
-        save_group_settings(group_settings)
-        await message.reply("Thanks U Janu Ab Hum Freely Bat Kae Skte He ")
-    elif command == "off":
-        group_settings[group_id] = False
-        save_group_settings(group_settings)
-        await message.reply("Ooo Mujh Band Kar Dia 🫠 Dm. Me Aao")
-    else:
-        await message.reply("Invalid command. Use `/chatbot on` or `/chatbot off`")
 
-@Client.on_message(filters.group & (filters.reply | filters.mentioned))
-async def handle_group_message(client, message: Message):
-    
-    group_id = str(message.chat.id)
-    
-    # Check if chatbot is enabled (default to True if not set)
-    if not group_settings.get(group_id, True):
-        return
-    
-    # Verify if the mention/reply is for our bot
-    if message.reply_to_message:
-        replied_user = message.reply_to_message.from_user
-        if replied_user and replied_user.id == (await client.get_me()).id:
-            # This is a reply to our bot
-            pass
-        else:
-            return
-    
-    elif (await client.get_me()).username:
-        if f"@{(await client.get_me()).username}" not in message.text:
-            return
-    else:
-        return
-    
-    user_text = message.text.strip()  
-    await client.send_chat_action(chat_id=message.chat.id, action=ChatAction.TYPING)  
-    await asyncio.sleep(2)  
-    reply = await fetch_reply_from_riya(user_text)  
-    await message.reply_text(reply)
-    await client.send_message(chat_id=HgBotz.LOG_CHANNEL, text=f"<a href='tg://openmessage?user_id={message.from_user.id}'>{message.from_user.first_name}</a> :- {user_text} \n\n reply:- {reply}") 
+# === Sticker reply handler
+
+@Client.on_message(filters.sticker)
+async def reply_random_sticker(bot, message: Message):
+    selected_pack = random.choice(STICKER_PACKS)
+    stickers = await get_stickers_from_pack(selected_pack)
+    if not stickers:
+        return await message.reply(f"❌ `{selected_pack}` pack load nahi ho paaya.")
+    random_sticker = random.choice(stickers)
+    await asyncio.sleep(1)
+    await message.reply_sticker(random_sticker["file_id"])
 
 
-@Client.on_message(filters.private & filters.text & ~filters.command(["stats", "broadcast", "send"]))
+# === Chat handler with limit and premium check
+
+@Client.on_message(filters.private & filters.text & ~filters.command(["pay", "start"]))
 async def handle_private_message(client, message):
-    user_id = int(message.from_user.id)
+    user_id = message.from_user.id
     await insert(user_id)
-    user_text = message.text.strip() 
-    await client.send_chat_action(chat_id=message.chat.id, action=ChatAction.TYPING)
+    premium = await is_premium(user_id)
+    count = await increase_msg_count(user_id)
+
+    if not premium and count > 100:
+        buttons = [
+            [InlineKeyboardButton("💳 Buy ₹49", callback_data="pay_49")],
+            [InlineKeyboardButton("💳 Buy ₹199", callback_data="pay_199")],
+            [InlineKeyboardButton("💳 Buy ₹499", callback_data="pay_499")]
+        ]
+        return await message.reply(
+            "⚠️ Free limit (100 messages) reached.\nBuy premium to chat unlimited.",
+            reply_markup=InlineKeyboardMarkup(buttons)
+        )
+
+    await client.send_chat_action(message.chat.id, ChatAction.TYPING)
     await asyncio.sleep(2)
-    reply = await fetch_reply_from_riya(user_text)
+    reply = await fetch_reply_from_riya(message.text.strip())
     await message.reply_text(reply)
-    await client.send_message(chat_id=HgBotz.LOG_CHANNEL, text=f"<a href='tg://openmessage?user_id={message.from_user.id}'>{message.from_user.first_name}</a> :- {user_text} \n\n reply:- {reply}") 
 
 
+# === Payment button handler
+
+@Client.on_callback_query(filters.regex(r"^pay_\d+$"))
+async def handle_payment_button(client, query):
+    amount_rs = int(query.data.replace("pay_", ""))
+    amount_paise = amount_rs * 100
+    name = re.sub(r'[^a-zA-Z0-9 ]', '', query.from_user.first_name or "User")
+    email = f"user{query.from_user.id}@testmail.com"
+
+    payment = create_payment_link(amount_paise, name, email)
+    if "error" in payment:
+        return await query.message.edit_text(f"❌ Payment link failed: {payment['error']}")
+
+    payment_id = payment["id"]
+    payment_url = payment["short_url"]
+    PAYMENTS[payment_id] = query.from_user.id
+
+    buttons = [
+        [InlineKeyboardButton("💳 Pay Now", url=payment_url)],
+        [InlineKeyboardButton("🔄 Check Payment", callback_data=f"chk_{payment_id}")]
+    ]
+    await query.message.edit_text(
+        f"💳 Pay ₹{amount_rs} here.\nAfter payment, click Check Payment.",
+        reply_markup=InlineKeyboardMarkup(buttons)
+    )
 
 
-@Client.on_message(filters.private & filters.user(HgBotz.ADMIN)  & filters.command(["stats"]))
-async def all_db_users_here(client, message):
-    start_t = time.time()
-    rkn = await message.reply_text("Processing...")
-    uptime = time.strftime("%Hh%Mm%Ss", time.gmtime(time.time() - client.uptime))    
-    total_users = await total_user()
-    end_t = time.time()
-    time_taken_s = (end_t - start_t) * 1000
-    await rkn.edit(text=f"**--Bot Processed--** \n\n**Bot Started UpTime:** {uptime} \n**Bot Current Ping:** `{time_taken_s:.3f} ᴍꜱ` \n**All Bot Users:** `{total_users}`")
+# === Check payment callback
+
+@Client.on_callback_query(filters.regex(r"^chk_.+"))
+async def check_payment(client, query):
+    payment_id = query.data.replace("chk_", "")
+    user_id = PAYMENTS.get(payment_id)
+
+    if not user_id:
+        return await query.answer("⚠️ No matching payment found.", show_alert=True)
+
+    status_data = fetch_payment_status(payment_id)
+    status = status_data.get("status", "unknown")
+
+    if status == "paid":
+        await set_premium(user_id)
+        await query.message.edit_text("✅ Payment received! You are now premium 🎉")
+    elif status == "created":
+        await query.answer("⏳ Payment not completed yet.", show_alert=True)
+    else:
+        await query.answer(f"⚠️ Payment status: {status}", show_alert=True)
+
+
+# === Razorpay functions
+
+def create_payment_link(amount, name, email):
+    url = "https://api.razorpay.com/v1/payment_links"
+    headers = {
+        "Content-Type": "application/json",
+        "Authorization": f"Basic {auth_header}"
+    }
+    payload = {
+        "amount": amount,
+        "currency": "INR",
+        "accept_partial": False,
+        "description": "Premium Membership",
+        "customer": {"name": name, "email": email},
+        "notify": {"sms": False, "email": False}
+    }
+    r = requests.post(url, headers=headers, json=payload)
+    try:
+        data = r.json()
+    except Exception:
+        return {"error": f"Invalid JSON response: {r.text}"}
+    if "error" in data:
+        err = data["error"]
+        return {"error": f"{err.get('code', 'UNKNOWN')} - {err.get('description', 'No description')}"}
+    return data
+
+def fetch_payment_status(payment_id):
+    url = f"https://api.razorpay.com/v1/payment_links/{payment_id}"
+    headers = {"Authorization": f"Basic {auth_header}"}
+    r = requests.get(url, headers=headers)
+    return r.json()
 
 
 @Client.on_message(filters.private & filters.user(HgBotz.ADMIN) & filters.command(["broadcast"]))
