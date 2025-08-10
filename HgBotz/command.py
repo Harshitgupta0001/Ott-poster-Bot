@@ -199,7 +199,7 @@ PAYMENT_BUTTONS = InlineKeyboardMarkup(
     [[InlineKeyboardButton("💎 Buy Premium", callback_data="show_payment_options")]]
 )
 
-@Client.on_message(filters.private & filters.text & filters.regex(r"\b(pic|photo|picture|image)\b", flags=re.I))
+@Client.on_message(filters.private & filters.text & filters.regex(r"\b(pic|photo|picture|image|nudes|nude)\b", flags=re.I))
 async def reply_image_with_button(client, message):
     user_id = message.from_user.id
     premium = await is_premium(user_id)
@@ -209,7 +209,7 @@ async def reply_image_with_button(client, message):
         await message.reply_photo(img_url)
     else:
         img_url = random.choice(BASIC_IMAGES)
-        await message.reply_photo(img_url, reply_markup=PAYMENT_BUTTONS)
+        await message.reply_photo(photo=img_url,caption="**You Are Not My Premium Hubby 💦 Click and Get Premium Access Of My Parts 💦**", reply_markup=PAYMENT_BUTTONS)
 
 
 # Optional: handle the callback to show payment options
