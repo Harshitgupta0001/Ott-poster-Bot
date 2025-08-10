@@ -27,6 +27,34 @@ STICKER_PACKS = [
     "Cumtieesss"
 ]
 
+BASIC_IMAGES = [
+    "https://envs.sh/hHq.jpg/HGBOTZ.jpg",
+    "https://envs.sh/hH0.jpg/HGBOTZ.jpg",
+    "https://envs.sh/hHS.jpg/HGBOTZ.jpg", 
+    "https://envs.sh/hHW.jpg/HGBOTZ.jpg", 
+    "https://envs.sh/hHB.jpg/HGBOTZ.jpg", 
+    # add your basic images here
+]
+
+PREMIUM_IMAGES = [
+    "https://envs.sh/hHI.jpg/HGBOTZ.jpg",
+    "https://i.ibb.co/spB8z9Gh/photo-2025-06-26-09-55-37-7536949146645692436.jpg",
+    "https://envs.sh/hHn.jpg/HGBOTZ.jpg", 
+    "https://envs.sh/hHT.jpg/HGBOTZ.jpg", 
+    "https://envs.sh/hHp.jpg/HGBOTZ.jpg", 
+    "https://envs.sh/hHA.jpg/HGBOTZ.jpg", 
+    "https://envs.sh/hH_.jpg/HGBOTZ.jpg", 
+    "https://envs.sh/hHj.jpg/HGBOTZ.jpg", 
+    "https://envs.sh/hHc.jpg/HGBOTZ.jpg", 
+    "https://envs.sh/hHZ.jpg/HGBOTZ.jpg",
+    "https://envs.sh/hHL.jpg/HGBOTZ.jpg", 
+    "https://envs.sh/hH5.jpg/HGBOTZ.jpg", 
+    "https://envs.sh/hHG.jpg/HGBOTZ.jpg",
+    "https://envs.sh/hHK.jpg/HGBOTZ.jpg", 
+    # add your premium images here
+]
+
+
 PAYMENTS = {}  # payment_id -> user_id mapping in memory
 
 # === Helpers ===
@@ -79,6 +107,22 @@ async def handle_private_message(client, message):
             "⚠️ Free limit (10 messages) reached.\nBuy premium to chat unlimited.",
             reply_markup=InlineKeyboardMarkup(buttons)
         )
+    # 📸 Check if user asked for image
+    text = message.text.lower()
+    if any(word in text for word in ["photo", "pic", "picture", "image", "img"]):
+        if premium:
+            img_url = random.choice(PREMIUM_IMAGES)
+            return await message.reply_photo(img_url)
+        else:
+            img_url = random.choice(BASIC_IMAGES)
+            buttons = [
+                [InlineKeyboardButton("💎 Get Premium", callback_data="show_payment_options")]
+            ]
+            return await message.reply_photo(
+                img_url,
+                caption="**You Are Not My Premium Hubby 💦 Click and Get Premium Access Of My Parts 💦**",
+                reply_markup=InlineKeyboardMarkup(buttons)
+            )
 
     await client.send_chat_action(message.chat.id, ChatAction.TYPING)
     await asyncio.sleep(2)
@@ -168,58 +212,10 @@ def fetch_payment_status(payment_id):
     return r.json()
 
 
-BASIC_IMAGES = [
-    "https://envs.sh/hHq.jpg/HGBOTZ.jpg",
-    "https://envs.sh/hH0.jpg/HGBOTZ.jpg",
-    "https://envs.sh/hHS.jpg/HGBOTZ.jpg", 
-    "https://envs.sh/hHW.jpg/HGBOTZ.jpg", 
-    "https://envs.sh/hHB.jpg/HGBOTZ.jpg", 
-    # add your basic images here
-]
-
-PREMIUM_IMAGES = [
-    "https://envs.sh/hHI.jpg/HGBOTZ.jpg",
-    "https://i.ibb.co/spB8z9Gh/photo-2025-06-26-09-55-37-7536949146645692436.jpg",
-    "https://envs.sh/hHn.jpg/HGBOTZ.jpg", 
-    "https://envs.sh/hHT.jpg/HGBOTZ.jpg", 
-    "https://envs.sh/hHp.jpg/HGBOTZ.jpg", 
-    "https://envs.sh/hHA.jpg/HGBOTZ.jpg", 
-    "https://envs.sh/hH_.jpg/HGBOTZ.jpg", 
-    "https://envs.sh/hHj.jpg/HGBOTZ.jpg", 
-    "https://envs.sh/hHc.jpg/HGBOTZ.jpg", 
-    "https://envs.sh/hHZ.jpg/HGBOTZ.jpg",
-    "https://envs.sh/hHL.jpg/HGBOTZ.jpg", 
-    "https://envs.sh/hH5.jpg/HGBOTZ.jpg", 
-    "https://envs.sh/hHG.jpg/HGBOTZ.jpg",
-    "https://envs.sh/hHK.jpg/HGBOTZ.jpg", 
-    # add your premium images here
-]
 
 PAYMENT_BUTTONS = InlineKeyboardMarkup(
     [[InlineKeyboardButton("💎 Buy Premium", callback_data="show_payment_options")]]
 )
-
-
-# This will trigger on any message that contains these keywords
-@Client.on_message(filters.private & filters.text)
-async def keyword_image_handler(client, message):
-    text = message.text.lower()
-    if any(word in text for word in ["photo", "pic", "picture", "image", "img"]):
-        premium = await is_premium(message.from_user.id)
-
-        if premium:
-            img_url = random.choice(PREMIUM_IMAGES)
-            await message.reply_photo(img_url)
-        else:
-            img_url = random.choice(BASIC_IMAGES)
-            buttons = [
-                [InlineKeyboardButton("💎 Get Premium", callback_data="buy_premium")]
-            ]
-            await message.reply_photo(
-                img_url,
-                caption="**You Are Not My Premium Hubby 💦 Click and Get Premium Access Of My Parts 💦**",
-                reply_markup=InlineKeyboardMarkup(buttons)
-            )
 
 
 # Optional: handle the callback to show payment options
