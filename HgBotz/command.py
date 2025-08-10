@@ -61,21 +61,21 @@ async def reply_random_sticker(bot, message: Message):
 
 # === Chat handler with limit and premium check
 
-@Client.on_message(filters.private & filters.text & ~filters.command(["pay", "start"]))
+@Client.on_message(filters.private & filters.text & ~filters.command(["stats", "broadcast"]))
 async def handle_private_message(client, message):
     user_id = message.from_user.id
     await insert(user_id)
     premium = await is_premium(user_id)
     count = await increase_msg_count(user_id)
 
-    if not premium and count > 100:
+    if not premium and count > 10:
         buttons = [
-            [InlineKeyboardButton("💳 Buy ₹49", callback_data="pay_49")],
+            [InlineKeyboardButton("💳 Buy ₹1", callback_data="pay_1")],
             [InlineKeyboardButton("💳 Buy ₹199", callback_data="pay_199")],
             [InlineKeyboardButton("💳 Buy ₹499", callback_data="pay_499")]
         ]
         return await message.reply(
-            "⚠️ Free limit (100 messages) reached.\nBuy premium to chat unlimited.",
+            "⚠️ Free limit (10 messages) reached.\nBuy premium to chat unlimited.",
             reply_markup=InlineKeyboardMarkup(buttons)
         )
 
@@ -165,6 +165,17 @@ def fetch_payment_status(payment_id):
     headers = {"Authorization": f"Basic {auth_header}"}
     r = requests.get(url, headers=headers)
     return r.json()
+
+
+@Client.on_message(filters.private & filters.user(HgBotz.ADMIN)  & filters.command(["stats"]))
+async def all_db_users_here(client, message):
+    start_t = time.time()
+    rkn = await message.reply_text("Processing...")
+    uptime = time.strftime("%Hh%Mm%Ss", time.gmtime(time.time() - client.uptime))    
+    total_users = await total_user()
+    end_t = time.time()
+    time_taken_s = (end_t - start_t) * 1000
+    await rkn.edit(text=f"**--Bot Processed--** \n\n**Bot Started UpTime:** {uptime} \n**Bot Current Ping:** `{time_taken_s:.3f} ᴍꜱ` \n**All Bot Users:** `{total_users}`")
 
 
 @Client.on_message(filters.private & filters.user(HgBotz.ADMIN) & filters.command(["broadcast"]))
