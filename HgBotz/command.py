@@ -234,6 +234,49 @@ async def show_payment_options(client, query):
     )
 
 
+
+# /premium → list all premium users
+@Client.on_message(filters.command("premium") & filters.user(HgBotz.ADMIN))
+async def list_premium_users(client: Client, message: Message):
+    all_premium = premium.find({})
+    premium_list = []
+    async for user in all_premium:
+        premium_list.append(str(user["_id"]))
+    if not premium_list:
+        return await message.reply("📭 No premium users found.")
+    await message.reply("💎 **Premium Users:**\n" + "\n".join(premium_list))
+
+# /add_premium <user_id>
+@Client.on_message(filters.command("add_premium") & filters.user(HgBotz.ADMIN))
+async def add_premium_cmd(client: Client, message: Message):
+    if len(message.command) < 2:
+        return await message.reply("⚠️ Usage: `/add_premium user_id`", quote=True)
+    try:
+        user_id = int(message.command[1])
+    except ValueError:
+        return await message.reply("❌ Invalid user ID.")
+    await set_premium(user_id)
+    await message.reply(f"✅ User `{user_id}` is now **Premium**.")
+
+# /rem_premium <user_id>
+@Client.on_message(filters.command("rem_premium") & filters.user(HgBotz.ADMIN))
+async def remove_premium_cmd(client: Client, message: Message):
+    if len(message.command) < 2:
+        return await message.reply("⚠️ Usage: `/rem_premium user_id`", quote=True)
+    try:
+        user_id = int(message.command[1])
+    except ValueError:
+        return await message.reply("❌ Invalid user ID.")
+    await premium.delete_one({"_id": user_id})
+    await message.reply(f"🚫 User `{user_id}` removed from **Premium** list.")
+
+# /reset_count → reset message count for all users
+@Client.on_message(filters.command("reset_count") & filters.user(HgBotz.ADMIN))
+async def reset_all_counts(client: Client, message: Message):
+    await users.update_many({}, {"$set": {"msg_count": 0}})
+    await message.reply("🔄 All users' message counts have been reset to **0**.")
+
+
 @Client.on_message(filters.private & filters.user(HgBotz.ADMIN)  & filters.command(["stats"]))
 async def all_db_users_here(client, message):
     start_t = time.time()
