@@ -168,6 +168,51 @@ def fetch_payment_status(payment_id):
     return r.json()
 
 
+BASIC_IMAGES = [
+    "https://i.imgur.com/A1.jpg",
+    "https://i.imgur.com/B2.jpg",
+    # add your basic images here
+]
+
+PREMIUM_IMAGES = [
+    "https://i.imgur.com/P1.jpg",
+    "https://i.imgur.com/P2.jpg",
+    # add your premium images here
+]
+
+PAYMENT_BUTTONS = InlineKeyboardMarkup(
+    [[InlineKeyboardButton("💎 Buy Premium", callback_data="show_payment_options")]]
+)
+
+@Client.on_message(filters.private & filters.text & filters.regex(r"\b(pic|photo|picture|image)\b", flags=re.I))
+async def reply_image_with_button(client, message):
+    user_id = message.from_user.id
+    premium = await is_premium(user_id)
+
+    if premium:
+        img_url = random.choice(PREMIUM_IMAGES)
+        await message.reply_photo(img_url)
+    else:
+        img_url = random.choice(BASIC_IMAGES)
+        await message.reply_photo(img_url, reply_markup=PAYMENT_BUTTONS)
+
+
+# Optional: handle the callback to show payment options
+
+@Client.on_callback_query(filters.regex("show_payment_options"))
+async def show_payment_options(client, query):
+    buttons = [
+        [InlineKeyboardButton("💳 Buy ₹49", callback_data="pay_49")],
+        [InlineKeyboardButton("💳 Buy ₹199", callback_data="pay_199")],
+        [InlineKeyboardButton("💳 Buy ₹499", callback_data="pay_499")],
+    ]
+    await client.send_message(
+    chat_id=query.message.chat.id,
+    text="Choose your premium plan:",
+    reply_markup=InlineKeyboardMarkup(buttons)
+    )
+
+
 @Client.on_message(filters.private & filters.user(HgBotz.ADMIN)  & filters.command(["stats"]))
 async def all_db_users_here(client, message):
     start_t = time.time()
