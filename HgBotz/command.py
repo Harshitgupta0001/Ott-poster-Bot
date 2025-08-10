@@ -104,7 +104,7 @@ async def handle_private_message(client, message):
             [InlineKeyboardButton("💳 Buy ₹499", callback_data="pay_499")]
         ]
         return await message.reply(
-            "⚠️ Free limit (10 messages) reached.\nBuy premium to chat unlimited.",
+            script.PREMIUM_TXT,
             reply_markup=InlineKeyboardMarkup(buttons)
         )
     # 📸 Check if user asked for image
