@@ -1,4 +1,5 @@
 import requests
+import base64
 from pyrogram import Client, filters, errors, types
 from config import HgBotz, AUTH_CHANNEL
 import os, asyncio, re, time, sys, random 
