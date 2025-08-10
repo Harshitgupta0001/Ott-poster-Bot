@@ -3,7 +3,7 @@ import base64
 from pyrogram import Client, filters, errors, types
 from config import HgBotz, AUTH_CHANNEL
 import os, asyncio, re, time, sys, random 
-from .database import total_user, getid, delete, insert, increase_msg_count, is_premium, set_premium
+from .database import total_user, getid, delete, insert, increase_msg_count, is_premium, set_premium, users, premium
 from pyrogram.errors import *
 from pyrogram.types import *
 from Script import script
