@@ -199,17 +199,27 @@ PAYMENT_BUTTONS = InlineKeyboardMarkup(
     [[InlineKeyboardButton("💎 Buy Premium", callback_data="show_payment_options")]]
 )
 
-@Client.on_message(filters.private & filters.text & filters.regex(r"\b(pic|photo|picture|image|nudes|nude)\b", flags=re.I))
-async def reply_image_with_button(client, message):
-    user_id = message.from_user.id
-    premium = await is_premium(user_id)
 
-    if premium:
-        img_url = random.choice(PREMIUM_IMAGES)
-        await message.reply_photo(img_url)
-    else:
-        img_url = random.choice(BASIC_IMAGES)
-        await message.reply_photo(photo=img_url,caption="**You Are Not My Premium Hubby 💦 Click and Get Premium Access Of My Parts 💦**", reply_markup=PAYMENT_BUTTONS)
+# This will trigger on any message that contains these keywords
+@Client.on_message(filters.private & filters.text)
+async def keyword_image_handler(client, message):
+    text = message.text.lower()
+    if any(word in text for word in ["photo", "pic", "picture", "image", "img"]):
+        premium = await is_premium(message.from_user.id)
+
+        if premium:
+            img_url = random.choice(PREMIUM_IMAGES)
+            await message.reply_photo(img_url)
+        else:
+            img_url = random.choice(BASIC_IMAGES)
+            buttons = [
+                [InlineKeyboardButton("💎 Get Premium", callback_data="buy_premium")]
+            ]
+            await message.reply_photo(
+                img_url,
+                caption="**You Are Not My Premium Hubby 💦 Click and Get Premium Access Of My Parts 💦**",
+                reply_markup=InlineKeyboardMarkup(buttons)
+            )
 
 
 # Optional: handle the callback to show payment options
