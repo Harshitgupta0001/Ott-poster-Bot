@@ -169,10 +169,16 @@ async def check_payment(client, query):
 
     status_data = fetch_payment_status(payment_id)
     status = status_data.get("status", "unknown")
+    amount = status_data.get("amount", "Unknown")  # Payment amount
 
     if status == "paid":
         await set_premium(user_id)
         await query.message.edit_text("✅ Payment received! You are now premium 🎉")
+        await client.send_message(
+            chat_id=HgBotz.premiumlog,
+            text=f"💎 User [{user_id}](tg://user?id={user_id}) is now **Premium**\n💰 Amount: `{amount}`",
+            disable_web_page_preview=True
+        )
     elif status == "created":
         await query.answer("⏳ Payment not completed yet.", show_alert=True)
     else:
