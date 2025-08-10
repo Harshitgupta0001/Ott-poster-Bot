@@ -169,14 +169,29 @@ def fetch_payment_status(payment_id):
 
 
 BASIC_IMAGES = [
-    "https://i.imgur.com/A1.jpg",
-    "https://i.imgur.com/B2.jpg",
+    "https://envs.sh/hHq.jpg/HGBOTZ.jpg",
+    "https://envs.sh/hH0.jpg/HGBOTZ.jpg",
+    "https://envs.sh/hHS.jpg/HGBOTZ.jpg", 
+    "https://envs.sh/hHW.jpg/HGBOTZ.jpg", 
+    "https://envs.sh/hHB.jpg/HGBOTZ.jpg", 
     # add your basic images here
 ]
 
 PREMIUM_IMAGES = [
-    "https://i.imgur.com/P1.jpg",
-    "https://i.imgur.com/P2.jpg",
+    "https://envs.sh/hHI.jpg/HGBOTZ.jpg",
+    "https://i.ibb.co/spB8z9Gh/photo-2025-06-26-09-55-37-7536949146645692436.jpg",
+    "https://envs.sh/hHn.jpg/HGBOTZ.jpg", 
+    "https://envs.sh/hHT.jpg/HGBOTZ.jpg", 
+    "https://envs.sh/hHp.jpg/HGBOTZ.jpg", 
+    "https://envs.sh/hHA.jpg/HGBOTZ.jpg", 
+    "https://envs.sh/hH_.jpg/HGBOTZ.jpg", 
+    "https://envs.sh/hHj.jpg/HGBOTZ.jpg", 
+    "https://envs.sh/hHc.jpg/HGBOTZ.jpg", 
+    "https://envs.sh/hHZ.jpg/HGBOTZ.jpg",
+    "https://envs.sh/hHL.jpg/HGBOTZ.jpg", 
+    "https://envs.sh/hH5.jpg/HGBOTZ.jpg", 
+    "https://envs.sh/hHG.jpg/HGBOTZ.jpg",
+    "https://envs.sh/hHK.jpg/HGBOTZ.jpg", 
     # add your premium images here
 ]
 
