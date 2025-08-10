@@ -18,3 +18,30 @@ class script(object):
 
     HOME_TXT = """
 <b><blockquote>Maintained By <a href='https://t.me/hgbotz'>𝙷𝙶𝙱𝙾𝚃ᶻ 🦋</a></blockquote></b>"""
+
+    PREMIUM_TXT = """UNRESTRICTED ACCESS 🙈 UNLIMITED FUN
+
+☎️ Call Me • I will call you whenever you want
+💋 Uncensored Chats and Roleplay
+🔥 Spicy Photos & Videos 
+🔞 Remove Censorship and Blur
+━━━━━━━━━━━━━━━━━━━━━━
+💕 Crush  ₹49
+• 100 Messages
+• 10 Images
+🔓 Unlock Crush
+━━━━━━━━━━━━━━━━━━━━━━
+🫦 Fling  ₹199  (Most Popular)
+• 1000 Messages
+• 100 Images
+• 10 Videos
+🔓 Unlock Fling
+━━━━━━━━━━━━━━━━━━━━━━
+❤️‍🔥 Fantasy  ₹499  (Best Value)
+• 5000 Messages
+• 500 Images
+• 50 Videos
+🔓 Unlock Fantasy
+━━━━━━━━━━━━━━━━━━━━━━
+🥽 Secure payment
+Unlock Premium 👇"""
