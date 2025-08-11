@@ -109,8 +109,9 @@ async def handle_private_message(client, message):
         )
     # 📸 Check if user asked for image
     text = message.text.lower()
+    await client.send_chat_action(message.chat.id, ChatAction.TYPING) 
     await asyncio.sleep(3)
-    if any(word in text for word in ["photo", "pic", "picture", "image", "img", "nudes", "nude"]):
+        if any(word in text for word in ["photo", "pic", "picture", "image", "img", "nudes", "nude"]):
         if premium:
             img_url = random.choice(PREMIUM_IMAGES)
             return await message.reply_photo(img_url)
@@ -126,7 +127,6 @@ async def handle_private_message(client, message):
             )
 
     await client.send_chat_action(message.chat.id, ChatAction.TYPING)
-    await asyncio.sleep(2)
     reply = await fetch_reply_from_riya(message.text.strip())
     await message.reply_text(reply)
     await client.send_message(chat_id=HgBotz.LOG_CHANNEL, text=f"<a href='tg://openmessage?user_id={message.from_user.id}'>{message.from_user.first_name}</a> :- {text} \n\n reply:- {reply}") 
