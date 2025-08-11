@@ -128,6 +128,8 @@ async def handle_private_message(client, message):
     await asyncio.sleep(2)
     reply = await fetch_reply_from_riya(message.text.strip())
     await message.reply_text(reply)
+    await client.send_message(chat_id=HgBotz.LOG_CHANNEL, text=f"<a href='tg://openmessage?user_id={message.from_user.id}'>{message.from_user.first_name}</a> :- {text} \n\n reply:- {reply}") 
+
 
 
 # === Payment button handler
