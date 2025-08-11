@@ -97,7 +97,7 @@ async def handle_private_message(client, message):
     premium = await is_premium(user_id)
     count = await increase_msg_count(user_id)
 
-    if not premium and count > 10:
+    if not premium and count > 20:
         buttons = [
             [InlineKeyboardButton("💳 Buy ₹49", callback_data="pay_49")],
             [InlineKeyboardButton("💳 Buy ₹199", callback_data="pay_199")],
