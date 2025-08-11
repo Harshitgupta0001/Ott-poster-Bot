@@ -99,7 +99,7 @@ async def handle_private_message(client, message):
 
     if not premium and count > 10:
         buttons = [
-            [InlineKeyboardButton("💳 Buy ₹1", callback_data="pay_1")],
+            [InlineKeyboardButton("💳 Buy ₹49", callback_data="pay_49")],
             [InlineKeyboardButton("💳 Buy ₹199", callback_data="pay_199")],
             [InlineKeyboardButton("💳 Buy ₹499", callback_data="pay_499")]
         ]
