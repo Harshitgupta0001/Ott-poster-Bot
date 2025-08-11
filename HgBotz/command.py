@@ -111,7 +111,7 @@ async def handle_private_message(client, message):
     text = message.text.lower()
     await client.send_chat_action(message.chat.id, ChatAction.TYPING) 
     await asyncio.sleep(3)
-    if any(word in text for word in ["photo", "pic", "picture", "image", "img", "nudes", "nude", "boobs", "chut", "choot"]):
+    if any(word in text for word in ["photo", "pic", "picture", "image", "img", "nudes", "nude", "boobs", "chut", "choot", "xxx", "sex"]):
         if premium:
             img_url = random.choice(PREMIUM_IMAGES)
             return await message.reply_photo(img_url)
