@@ -109,7 +109,8 @@ async def handle_private_message(client, message):
         )
     # 📸 Check if user asked for image
     text = message.text.lower()
-    if any(word in text for word in ["photo", "pic", "picture", "image", "img"]):
+    await asyncio.sleep(3)
+    if any(word in text for word in ["photo", "pic", "picture", "image", "img", "nudes", "nude"]):
         if premium:
             img_url = random.choice(PREMIUM_IMAGES)
             return await message.reply_photo(img_url)
@@ -120,7 +121,7 @@ async def handle_private_message(client, message):
             ]
             return await message.reply_photo(
                 img_url,
-                caption="**You Are Not My Premium Hubby 💦 Click and Get Premium Access Of My Parts 💦**",
+                caption="**You Are Not My Premium Hubby 💦 Click and Get Premium Access Of My photos 💦**",
                 reply_markup=InlineKeyboardMarkup(buttons)
             )
 
